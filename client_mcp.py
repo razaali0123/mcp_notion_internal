@@ -5,34 +5,48 @@ import json
 import config as cfg
 
 
-
 with open("tokens.json", "r") as f:
     tokens = json.load(f)
 
 
-
-url3 ='https://mcp.notion.com/mcp'
+url3 = "https://mcp.notion.com/mcp"
 
 
 def setup_notion_mcp_tool():
     """Setup Notion MCP tool with proper authentication"""
     access_token = tokens.get("access_token")
-    
-    print(f"🔍 ###########################Access token: {access_token}")
-    
+
+    print(f"🔍 ########################### Access token: {access_token}")
+
     if not access_token:
         print("❌ Failed to get Notion access token. Notion MCP tool disabled.")
         return None
-    
+
     return {
         "type": "mcp",
         "server_label": "notion_mcp",
         "server_url": url3,
         "authorization": f"{access_token}",
         "require_approval": "never",
+        "allowed_tools": [
+            "notion-search",
+            "notion-fetch",
+            "notion-get-comments",
+            "notion-get-teams",
+            "notion-get-users",
+            "notion-get-user",
+            "notion-get-self",
+            "notion-query-database-view",
+            "notion-query-data-sources",
+        ],
     }
 
-client = OpenAI(api_key=cfg.OPENAI_API_KEY) if getattr(cfg, 'OPENAI_API_KEY', None) else OpenAI()
+
+client = (
+    OpenAI(api_key=cfg.OPENAI_API_KEY)
+    if getattr(cfg, "OPENAI_API_KEY", None)
+    else OpenAI()
+)
 
 # Store conversation context
 messages = [
@@ -42,7 +56,7 @@ messages = [
             "You are an assistant with access to MCP tools. "
             "Always prefer using the available MCP tools when they can help answer the user's query. "
             "Do not make up answers that could be obtained via tools — instead, call the tool and return its output."
-        )
+        ),
     }
 ]
 
@@ -55,7 +69,6 @@ while True:
         if user_input.lower() in ["exit", "quit", "q"]:
             print("Exiting chat...")
             break
-        
 
         # Append user input
         messages.append({"role": "user", "content": user_input})
@@ -105,4 +118,3 @@ while True:
         break
     except Exception as e:
         print(f"Error: {e}")
-

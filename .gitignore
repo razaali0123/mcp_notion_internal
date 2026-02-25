@@ -218,3 +218,5 @@ client_info.json
 mcp_notion.py
 mcp_server.py
 mcp_test.py
+
+chat_backend/
